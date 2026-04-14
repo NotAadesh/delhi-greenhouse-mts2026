@@ -1,0 +1,14 @@
+action,points,co2,user,timestamp,proof,steps
+Used Metro 🚇,20,1.5,,,none,0
+Carpool 🚗,15,1.0,,,none,0
+No Car Day 🚫🚗,30,2.0,,,none,0
+Used Metro 🚇,20,1.5,,,none,0
+Carpool 🚗,15,1.0,,,none,0
+Used Metro 🚇,20,1.5,admin,2026-04-14 15:09:48.859595,none,0
+Carpool 🚗,15,1.0,admin,2026-04-14 15:09:50.200836,none,0
+No Car Day 🚫🚗,30,2.0,admin,2026-04-14 15:09:51.310266,none,0
+Used Metro 🚇,20,1.5,admin,2026-04-14 15:56:39.622201,none,0
+Carpool 🚗,15,1.0,admin,2026-04-14 16:02:16.485206,none,0
+Used Metro 🚇,20,1.5,admin,2026-04-14 16:05:24.382807,_- visual selection.png,0
+Used Metro 🚇,20,1.5,admin,2026-04-14 16:09:37.933057,none,1000000
+Used Metro 🚇,20,1.5,admin,2026-04-14 16:24:50.340613,none,0
