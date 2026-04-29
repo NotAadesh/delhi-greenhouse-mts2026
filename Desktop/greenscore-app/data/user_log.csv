@@ -1,0 +1,15 @@
+user,action,points,co2,timestamp,proof,steps
+admin,Used Metro 🚇,20,1.5,2026-04-20 09:00:00,none,1200
+admin,Carpool 🚗,15,1.0,2026-04-21 10:00:00,none,800
+
+anushka,Used Metro 🚇,20,1.5,2026-04-20 08:30:00,none,1500
+anushka,No Car Day 🚫🚗,30,2.0,2026-04-21 09:00:00,none,3000
+
+rahul,Carpool 🚗,15,1.0,2026-04-20 11:00:00,none,500
+rahul,Used Metro 🚇,20,1.5,2026-04-21 08:45:00,none,900
+
+neha,No Car Day 🚫🚗,30,2.0,2026-04-20 07:30:00,none,4000
+neha,Used Metro 🚇,20,1.5,2026-04-21 08:10:00,none,2000
+
+karan,Carpool 🚗,15,1.0,2026-04-20 10:15:00,none,700
+karan,Used Metro 🚇,20,1.5,2026-04-21 09:20:00,none,1100
