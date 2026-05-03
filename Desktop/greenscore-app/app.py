@@ -20,7 +20,7 @@ st.markdown("""
 .stApp {
     background:
         linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.85)),
-        url("https://images.unsplash.com/photo-1502082553048-f009c37129b9");
+        url("https://images.unsplash.com/photo-1587474260584-136574528ed5?q=80&w=1974&auto=format&fit=crop");
     background-size: cover;
     background-attachment: fixed;
 }
@@ -102,8 +102,16 @@ def login():
 
     if st.button("Login"):
         users = pd.read_csv("data/users.csv")
-        if not users[(users["username"]==u)&(users["password"]==p)].empty:
-            st.session_state.user = u
+
+        # 🔥 CLEAN DATA (CRITICAL FIX)
+        users["username"] = users["username"].astype(str).str.strip().str.lower()
+        users["password"] = users["password"].astype(str).str.strip()
+
+        u_clean = u.strip().lower()
+        p_clean = p.strip()
+
+        if not users[(users["username"] == u_clean) & (users["password"] == p_clean)].empty:
+            st.session_state.user = u_clean
             st.rerun()
         else:
             st.error("Invalid credentials")
@@ -115,26 +123,7 @@ def logout():
 if st.session_state.user is None:
     login()
     st.stop()
-if st.checkbox("New user? Register here"):
 
-    new_user = st.text_input("New Username")
-    new_pass = st.text_input("New Password", type="password")
-
-    if st.button("Register"):
-        users = pd.read_csv("data/users.csv")
-
-        if new_user in users["username"].values:
-            st.warning("User already exists")
-        else:
-            new_row = pd.DataFrame({
-                "username":[new_user],
-                "password":[new_pass]
-            })
-
-            users = pd.concat([users, new_row], ignore_index=True)
-            users.to_csv("data/users.csv", index=False)
-
-            st.success("User registered! You can now login.")
 # -------------------------------
 # DATA
 # -------------------------------
@@ -155,6 +144,115 @@ user_data = user_log[user_log["user"] == st.session_state.user]
 
 total_score = user_data["points"].sum()
 total_co2 = user_data["co2"].sum()
+
+# -------------------------------
+# AI RECOMMENDATIONS (ADDED ONLY)
+# -------------------------------
+def generate_recommendations(user_data):
+
+    if user_data.empty:
+        return ["Start logging eco actions to get personalized insights 🌱"]
+
+    recs = []
+    action_counts = user_data["action"].value_counts()
+
+    if "Used Metro 🚇" in action_counts and action_counts["Used Metro 🚇"] > 3:
+        recs.append("You rely heavily on Metro. Try adding a 'No Car Day 🚫🚗'.")
+
+    if "Walked 🚶" not in action_counts:
+        recs.append("Consider walking more for short distances.")
+
+    if "steps" in user_data.columns and user_data["steps"].mean() < 1500:
+        recs.append("Your step count is low. Aim for 3000+ steps daily.")
+
+    if action_counts.max() > 5:
+        recs.append("Try diversifying your eco-actions.")
+
+    if user_data["points"].sum() > 150:
+        recs.append("Excellent consistency! Keep it up 🌍")
+
+    if not recs:
+        recs.append("You're doing great! Maintain your habits 🌱")
+
+    return recs
+
+# -------------------------------
+# EMOTIONAL IMPACT (STRONG VERSION)
+# -------------------------------
+import random
+
+def emotional_impact(user_data):
+
+    if user_data.empty:
+        return ["🌱 Start logging actions — your impact story begins here."]
+
+    impacts = []
+
+    for _, row in user_data.tail(5).iterrows():
+
+        action = row["action"]
+
+        if action == "Used Metro 🚇":
+            options = [
+                "🚇 You chose shared transport — that means fewer toxic fumes on roads where children commute daily.",
+                "🌆 Your metro ride reduced traffic pressure — making city air slightly easier to breathe.",
+                "👨‍👩‍👧‍👦 One less private vehicle means safer, cleaner streets for families."
+            ]
+
+        elif action == "No Car Day 🚫🚗":
+            options = [
+                "🚫🚗 A full day without a car — that's a direct break from pollution your city usually suffers.",
+                "🌍 Today, you didn’t contribute to emissions — that’s rare, and powerful.",
+                "🏫 Cleaner surroundings today mean better air exposure for schools and public spaces."
+            ]
+
+        elif action == "Walked 🚶":
+            options = [
+                "🚶 You chose movement over machines — zero emissions, pure impact.",
+                "🌿 Every step you took replaced fuel combustion — that matters.",
+                "💚 Walking today means cleaner air for everyone around you."
+            ]
+
+        elif action == "Cycled 🚴":
+            options = [
+                "🚴 You moved without pollution — that’s the gold standard of sustainability.",
+                "🌱 Cycling means zero emissions — your impact is immediate and real.",
+                "💨 You reduced dependency on fuel — even one ride matters."
+            ]
+
+        elif action == "Carpool 🚗":
+            options = [
+                "🚗 Sharing a ride means fewer cars on road — less congestion, less pollution.",
+                "👥 Carpooling today reduced emissions per person — smarter mobility choice.",
+                "🌆 One shared ride can replace multiple vehicles — that’s real impact."
+            ]
+
+        else:
+            options = ["🌍 Every sustainable action you take contributes to a cleaner future."]
+
+        impacts.append(random.choice(options))
+
+    # return 2–3 emotional highlights
+    return random.sample(impacts, min(3, len(impacts)))
+
+# -------------------------------
+# 🌸 WELLBEING (MENSTRUAL + POLLUTION)
+# -------------------------------
+import random
+
+def menstrual_pollution_suggestions():
+
+    suggestions = [
+        "🌸 During menstrual days, the body may be more sensitive to stressors — consider limiting exposure to polluted air.",
+        "🌫 On high AQI days, wearing a mask can help reduce inhalation of harmful particles, especially during low-energy phases.",
+        "🏠 If experiencing fatigue or discomfort, staying indoors during peak pollution hours can help reduce strain on the body.",
+        "🚇 Prefer low-effort travel options like metro or carpool instead of walking long distances in polluted conditions.",
+        "💨 Avoid intense outdoor activity during both high pollution days and low-energy phases to reduce physical stress.",
+        "💧 Stay hydrated and well-nourished — this helps the body cope better with both pollution and menstrual fatigue.",
+        "🌿 Prioritize comfort — sustainability should align with your health and energy levels."
+    ]
+
+    return random.sample(suggestions, 3)
 
 # -------------------------------
 # STREAK
@@ -230,8 +328,9 @@ if trust_flags:
     for f in trust_flags:
         st.sidebar.markdown(f"⚠️ {f}")
 
-menu = st.sidebar.radio("", ["Dashboard","Log Action","My Impact","Leaderboard"])
+menu = st.sidebar.radio("", ["Dashboard","Log Action","My Impact","Leaderboard", "Ethics & FAQ"])
 st.sidebar.button("Logout", on_click=logout)
+# -------------------------------
 
 # -------------------------------
 # DASHBOARD
@@ -262,6 +361,50 @@ if menu == "Dashboard":
         <div class="metric">{streak} 🔥</div>
     </div>
     """, unsafe_allow_html=True)
+
+    # -------------------------------
+    # AI RECOMMENDATIONS UI (ADDED)
+    # -------------------------------
+    st.markdown("### 🤖 AI Recommendations")
+
+    recs = generate_recommendations(user_data)
+
+    for r in recs:
+        st.markdown(f"""
+        <div class="card">
+            {r}
+        </div>
+        """, unsafe_allow_html=True)
+
+    # -------------------------------
+        # 🌍 EMOTIONAL IMPACT UI
+    # -------------------------------
+    st.markdown("### 🌍 Why Your Actions Matter")
+
+    emotions = emotional_impact(user_data)
+
+    for e in emotions:
+        st.markdown(f"""
+        <div class="card">
+            {e}
+        </div>
+        """, unsafe_allow_html=True)
+    
+    # -------------------------------
+    # 🌸 WELLBEING SUPPORT (OPTIONAL)
+    # -------------------------------
+    st.markdown("### 🌸 Wellbeing Considerations (Optional)")
+
+    st.caption("Supportive guidance for health and comfort during low-energy phases and high pollution conditions.")
+
+    msgs = menstrual_pollution_suggestions()
+
+    for msg in msgs:
+        st.markdown(f"""
+        <div class="card">
+            {msg}
+        </div>
+        """, unsafe_allow_html=True)
 
 # -------------------------------
 # LOG ACTION
@@ -466,3 +609,138 @@ elif menu == "Leaderboard":
         medal = "🥇" if rank == 1 else "🥈" if rank == 2 else "🥉" if rank == 3 else ""
 
         st.markdown(f'<div class="card"><b>{medal} #{rank} {row["user"]}</b> - {row["points"]} pts</div>', unsafe_allow_html=True)
+
+# -------------------------------
+# ETHICS & FAQ PAGE (UPGRADED)
+# -------------------------------
+elif menu == "Ethics & FAQ":
+
+    st.markdown('<div class="title">Ethics, AI & Transparency</div>', unsafe_allow_html=True)
+
+    st.markdown("### 🌱 Platform Philosophy")
+    st.markdown("""
+    GreenScore is designed as a behavioral sustainability system that encourages 
+    eco-friendly habits through awareness, feedback, and intelligent insights — 
+    not surveillance or enforcement.
+    """)
+
+    st.markdown("### ❓ Frequently Asked Questions")
+
+    # -------------------------------
+    # CORE QUESTIONS (REFINED)
+    # -------------------------------
+
+    with st.expander("Is the data real?"):
+        st.write("""
+        The system uses user-reported actions combined with standardized environmental 
+        impact estimates. While not sensor-verified, the data is directionally accurate 
+        and designed to reflect realistic sustainability behavior patterns.
+        """)
+
+    with st.expander("Can users fake actions?"):
+        st.write("""
+        Manual logging allows the possibility of fake entries. However, the system uses 
+        behavioral intelligence to detect suspicious patterns such as rapid submissions, 
+        repetitive actions, and unrealistic activity levels.
+
+        These patterns reduce the user's credibility score and impact their ranking.
+        """)
+
+    with st.expander("How is fairness ensured?"):
+        st.write("""
+        Fairness is achieved through a trust-weighted scoring system.
+
+        Final Score = Points × Trust Score
+
+        This ensures that consistent and realistic behavior is rewarded, while 
+        manipulated or low-credibility activity is automatically penalized.
+        """)
+
+    with st.expander("Is this ethically responsible?"):
+        st.write("""
+        Yes. The system follows key ethical principles:
+        - No sensitive personal data is collected
+        - No background tracking or surveillance
+        - Fully transparent scoring and logic
+        - Focus on behavioral awareness, not enforcement
+
+        The goal is to nudge positive habits, not control users.
+        """)
+
+    with st.expander("How is AI being used?"):
+        st.write("""
+        The platform uses a lightweight, explainable AI approach based on behavioral analysis.
+
+        It evaluates user activity patterns to:
+        - Detect anomalies or suspicious behavior
+        - Generate personalized sustainability insights
+        - Improve fairness in scoring
+
+        This ensures transparency and avoids black-box decision making.
+        """)
+
+    with st.expander("How is AI deciding the suggestions?"):
+        st.write("""
+        AI suggestions are generated by analyzing user behavior patterns such as:
+        - Frequently performed actions
+        - Missing sustainable habits
+        - Activity intensity (e.g., steps)
+        - Consistency over time
+
+        Based on these patterns, the system identifies the next most impactful 
+        actions the user can take.
+        """)
+
+    # -------------------------------
+    # ADDITIONAL STRONG FAQs
+    # -------------------------------
+
+    with st.expander("Is this real AI or rule-based logic?"):
+        st.write("""
+        The system uses a hybrid approach — combining rule-based validation with 
+        behavioral intelligence.
+
+        This allows the platform to remain explainable, reliable, and scalable 
+        without relying on opaque or black-box AI models.
+        """)
+
+    with st.expander("What prevents leaderboard manipulation?"):
+        st.write("""
+        Leaderboard rankings are adjusted using credibility scoring. Users who 
+        attempt to manipulate the system through repetitive or unrealistic behavior 
+        automatically receive lower effective scores.
+        """)
+
+    with st.expander("Are CO₂ calculations accurate?"):
+        st.write("""
+        CO₂ values are based on widely accepted environmental approximations for 
+        different transport and lifestyle choices.
+
+        They are intended to provide awareness and relative comparison, not exact measurement.
+        """)
+
+    with st.expander("What are the limitations of this system?"):
+        st.write("""
+        Current limitations include:
+        - Dependence on manual logging
+        - No automated proof verification
+        - Approximate impact calculations
+
+        These are areas for future enhancement with real-world integrations.
+        """)
+
+    with st.expander("Can this be scaled to real-world deployment?"):
+        st.write("""
+        Yes. With integrations such as fitness trackers, GPS validation, and 
+        verified APIs, the system can evolve into a fully automated 
+        sustainability tracking platform.
+        """)
+
+    st.markdown("---")
+
+    st.markdown("### 🧠 Transparency Note")
+    st.markdown("""
+    This system prioritizes explainability over complexity. All scoring, AI logic, 
+    and recommendations are designed to be understandable, auditable, and fair.
+    """)
+
